@@ -154,7 +154,6 @@ Para a visão de produto, arquitetura e backlog detalhados, consulte [as defini�
 
 Desenvolvido pela **AI Minions** para o **GFT AI Studio Hackathon**.
 
-> Pequenos no nome. Gigantes no rastreio de incidentes. 🍌
 
 ---
 
