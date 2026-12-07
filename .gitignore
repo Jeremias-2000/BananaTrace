@@ -1,2 +1,3 @@
-openspec/
-.codex/
+.env
+**/target/
+.idea/

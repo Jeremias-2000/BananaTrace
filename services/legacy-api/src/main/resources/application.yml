@@ -1,0 +1,6 @@
+spring:
+  application: { name: legacy-api }
+  datasource: { url: "${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/bananatrace}", username: "${SPRING_DATASOURCE_USERNAME:bananatrace}", password: "${SPRING_DATASOURCE_PASSWORD:}" }
+  rabbitmq: { host: "${SPRING_RABBITMQ_HOST:localhost}", port: "${SPRING_RABBITMQ_PORT:5672}" }
+app: { version: "${APP_VERSION:dev}" }
+management: { endpoints: { web: { exposure: { include: health } } } }

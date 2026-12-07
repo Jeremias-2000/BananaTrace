@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: legacy-api, namespace: bananatrace-lab, labels: { app.kubernetes.io/name: legacy-api, app.kubernetes.io/part-of: bananatrace-lab, app.kubernetes.io/component: api } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: legacy-api } }
+  template:
+    metadata: { labels: { app: legacy-api, app.kubernetes.io/name: legacy-api, app.kubernetes.io/part-of: bananatrace-lab, app.kubernetes.io/component: api } }
+    spec:
+      containers:
+        - name: legacy-api
+          image: bananatrace/legacy-api:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env: &api-env
+            - { name: SPRING_PROFILES_ACTIVE, value: lab }
+            - { name: SPRING_DATASOURCE_URL, value: jdbc:postgresql://postgres:5432/bananatrace }
+            - { name: SPRING_DATASOURCE_USERNAME, valueFrom: { configMapKeyRef: { name: lab-config, key: POSTGRES_USER } } }
+            - { name: SPRING_DATASOURCE_PASSWORD, valueFrom: { secretKeyRef: { name: lab-secrets, key: POSTGRES_PASSWORD } } }
+            - { name: SPRING_RABBITMQ_HOST, value: rabbitmq }
+            - { name: APP_VERSION, value: local }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 250m, memory: 256Mi } }
+          readinessProbe: { httpGet: { path: /actuator/health, port: 8080 }, initialDelaySeconds: 10 }
+          livenessProbe: { httpGet: { path: /actuator/health, port: 8080 }, initialDelaySeconds: 20 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: legacy-api, namespace: bananatrace-lab, labels: { app.kubernetes.io/part-of: bananatrace-lab } }
+spec: { selector: { app: legacy-api }, ports: [{ port: 8080, targetPort: 8080 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: modern-api, namespace: bananatrace-lab, labels: { app.kubernetes.io/name: modern-api, app.kubernetes.io/part-of: bananatrace-lab, app.kubernetes.io/component: api } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: modern-api } }
+  template:
+    metadata: { labels: { app: modern-api, app.kubernetes.io/name: modern-api, app.kubernetes.io/part-of: bananatrace-lab, app.kubernetes.io/component: api } }
+    spec:
+      containers:
+        - name: modern-api
+          image: bananatrace/modern-api:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: SPRING_PROFILES_ACTIVE, value: lab }
+            - { name: SPRING_DATASOURCE_URL, value: jdbc:postgresql://postgres:5432/bananatrace }
+            - { name: SPRING_DATASOURCE_USERNAME, valueFrom: { configMapKeyRef: { name: lab-config, key: POSTGRES_USER } } }
+            - { name: SPRING_DATASOURCE_PASSWORD, valueFrom: { secretKeyRef: { name: lab-secrets, key: POSTGRES_PASSWORD } } }
+            - { name: SPRING_RABBITMQ_HOST, value: rabbitmq }
+            - { name: APP_VERSION, value: local }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 250m, memory: 256Mi } }
+          readinessProbe: { httpGet: { path: /actuator/health, port: 8080 }, initialDelaySeconds: 10 }
+          livenessProbe: { httpGet: { path: /actuator/health, port: 8080 }, initialDelaySeconds: 20 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: modern-api, namespace: bananatrace-lab, labels: { app.kubernetes.io/part-of: bananatrace-lab } }
+spec: { selector: { app: modern-api }, ports: [{ port: 8080, targetPort: 8080 }] }
